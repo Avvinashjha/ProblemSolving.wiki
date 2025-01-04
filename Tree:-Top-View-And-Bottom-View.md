@@ -106,3 +106,47 @@ Top view: [4, 2, 1, 3, 7]
    - Queue storage for level-order traversal: \(O(n)\).
 
 ---
+
+# Bottom View
+Algorithm
+1. Use a queue for level-order traversal, storing pairs of:
+   - The node itself.
+   - Its horizontal distance (HD).
+2. Use a TreeMap to store the first node encountered at each horizontal distance during the traversal.
+3. For every node in the queue:
+   - Compute its horizontal distance.
+   - **Update the map with the updated node for that HD**
+   - Add its left and right children to the queue with updated HD values.
+4. After traversal, extract values from the map for the top view.
+
+## Code Implementation
+```java
+public ArrayList <Integer> bottomView(Node root)
+    {
+        ArrayList<Integer> result = new ArrayList<>();
+        // Code here
+        if(root == null) return  result;
+        
+        Queue<Pair> queue = new LinkedList<>();
+        TreeMap<Integer, Integer> widthNodeMap = new TreeMap<>();
+        
+        queue.add(new Pair(root, 0));
+        
+        while(!queue.isEmpty()){
+            Pair current= queue.poll();
+            Node currentNode = current.node;
+            int currentWidth = current.width;
+            widthNodeMap.put(currentWidth, currentNode.data);
+            if(currentNode.left != null){
+                queue.add(new Pair(currentNode.left, currentWidth-1));
+            }
+            if(currentNode.right != null){
+                queue.add(new Pair(currentNode.right, currentWidth + 1));
+            }
+        }
+        for(Map.Entry<Integer, Integer> entry: widthNodeMap.entrySet()){
+            result.add(entry.getValue());
+        }
+        return result;
+    }
+```
